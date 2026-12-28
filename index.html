@@ -4,676 +4,566 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Control Horario | Horario Saona</title>
+<title>Control Horario | Vértice Servicios</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-:root {
-  --azul: #1769e0;
-  --azul-oscuro: #124eaa;
-  --fondo: #f3f6fb;
-  --texto: #17243a;
-  --gris: #68758a;
-  --borde: #e4eaf2;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f5f9;
+  color:#18283d;
 }
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Inter, Arial, sans-serif;
-  background: var(--fondo);
-  color: var(--texto);
+.app{max-width:1100px;margin:auto;padding:25px}
+.topbar{
+  background:#123b63;color:white;padding:22px 26px;
+  border-radius:17px;display:flex;align-items:center;
+  gap:15px;box-shadow:0 8px 25px #123b6320;
 }
-
-button, input, textarea {
-  font: inherit;
+.brand{
+  width:48px;height:48px;border-radius:13px;
+  background:#ffffff20;display:grid;place-items:center;
+  font-size:26px;font-weight:bold;
 }
-
-button { cursor: pointer; }
-
-.centrado {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+.topbar h1{font-size:21px;margin:0}
+.topbar p{margin:5px 0 0;color:#d4e4f4;font-size:13px}
+.topbar button{margin-left:auto}
+.welcome{
+  margin:25px 0;background:linear-gradient(120deg,#123b63,#1976a9);
+  color:white;padding:35px;border-radius:18px;
 }
-
-.login {
-  background: white;
-  width: 100%;
-  max-width: 420px;
-  padding: 38px;
-  border-radius: 18px;
-  box-shadow: 0 12px 40px #182b4912;
+.welcome h2{font-size:29px;margin:8px 0}
+.welcome p{color:#d9eafa;line-height:1.6}
+.eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:bold;color:#3984b8}
+.card{
+  background:white;padding:25px;border-radius:16px;
+  box-shadow:0 5px 22px #172b4510;margin-bottom:22px;
 }
-
-.logo {
-  width: 55px;
-  height: 55px;
-  border-radius: 15px;
-  background: var(--azul);
-  color: white;
-  display: grid;
-  place-items: center;
-  font-size: 25px;
-  font-weight: 800;
-  margin-bottom: 22px;
+.card h3{margin:5px 0 20px;font-size:21px}
+.login{max-width:470px;margin:30px auto}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px}
+input{
+  width:100%;padding:13px;border:1px solid #dce3eb;
+  border-radius:9px;font-size:15px;background:#fff;
 }
-
-h1 { font-size: 25px; margin: 0 0 8px; }
-.subtitulo { color: var(--gris); font-size: 14px; margin-bottom: 28px; }
-
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  margin: 17px 0 8px;
+input:focus{outline:2px solid #9bc9ed;border-color:#3984b8}
+.btn{
+  border:0;border-radius:9px;padding:13px 19px;
+  cursor:pointer;font-weight:bold;font-size:14px;
 }
-
-input, textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid var(--borde);
-  border-radius: 9px;
-  background: white;
-  outline: none;
-  color: var(--texto);
+.primary{background:#176ca5;color:white}
+.primary:hover{background:#105785}
+.dark{background:#123b63;color:white}
+.light{background:#eaf1f7;color:#123b63}
+.full{width:100%;margin-top:20px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin-bottom:22px;
 }
-
-input:focus, textarea:focus {
-  border-color: var(--azul);
+.stat{
+  background:white;padding:20px;border-radius:14px;
+  box-shadow:0 5px 22px #172b4510;
 }
-
-.btn {
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 18px;
-  font-weight: 700;
-  background: var(--azul);
-  color: white;
+.stat span{font-size:13px;color:#62748a}
+.stat strong{display:block;font-size:25px;margin-top:12px;color:#123b63}
+.fields{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;
 }
-
-.btn:hover { background: var(--azul-oscuro); }
-.btn-grande { width: 100%; margin-top: 23px; }
-.btn-secundario { background: #eaf1fc; color: var(--azul); }
-.btn-peligro { background: #fff0f0; color: #c73535; }
-.btn-pequeno { padding: 8px 11px; font-size: 12px; }
-
-.error {
-  color: #c73535;
-  font-size: 13px;
-  margin-top: 13px;
+.wide{grid-column:1/-1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{
+  text-align:left;padding:13px 12px;
+  border-bottom:1px solid #e8edf2;font-size:13px;
 }
-
-.app { display: none; }
-
-header {
-  background: white;
-  border-bottom: 1px solid var(--borde);
-  padding: 17px 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
+th{background:#f5f8fb;color:#52677e}
+.admin-title{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;margin-bottom:20px;
 }
-
-.marca { font-weight: 800; font-size: 19px; }
-.marca span { color: var(--azul); }
-
-.usuario-cabecera {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
+.admin-tag{
+  background:#e2f0fb;color:#176ca5;
+  border-radius:20px;padding:8px 13px;font-size:12px;font-weight:bold;
 }
-
-.contenedor {
-  max-width: 1150px;
-  margin: 35px auto;
-  padding: 0 20px;
-}
-
-.bienvenida { margin-bottom: 25px; }
-.bienvenida p { color: var(--gris); font-size: 14px; }
-
-.tarjetas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 17px;
-  margin-bottom: 25px;
-}
-
-.tarjeta {
-  background: white;
-  padding: 22px;
-  border-radius: 14px;
-  border: 1px solid var(--borde);
-}
-
-.tarjeta small { color: var(--gris); font-size: 13px; }
-.numero { font-size: 27px; font-weight: 800; margin-top: 12px; }
-
-.panel {
-  background: white;
-  border: 1px solid var(--borde);
-  border-radius: 14px;
-  padding: 25px;
-  margin-bottom: 22px;
-}
-
-.panel h2 { font-size: 18px; margin: 0 0 20px; }
-
-.formulario {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-
-.formulario label { margin-top: 5px; }
-
-.formulario .ancho { grid-column: 1 / -1; }
-
-.tabla-contenedor { overflow-x: auto; }
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 650px;
-  font-size: 13px;
-}
-
-th, td {
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--borde);
-  text-align: left;
-}
-
-th { color: var(--gris); font-weight: 600; }
-td { color: var(--texto); }
-
-.vacio {
-  color: var(--gris);
-  font-size: 14px;
-  padding: 15px 0;
-}
-
-.admin-etiqueta {
-  display: inline-block;
-  background: #eaf1fc;
-  color: var(--azul);
-  padding: 5px 9px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-footer {
-  text-align: center;
-  color: var(--gris);
-  font-size: 12px;
-  padding: 25px;
-}
-
-@media(max-width:600px) {
-  .login { padding: 27px; }
-  header { padding: 15px; }
-  .marca { font-size: 16px; }
-  .contenedor { margin-top: 24px; }
-  .panel { padding: 18px; }
-  .usuario-cabecera { font-size: 11px; }
+.message{font-size:13px;margin-top:13px;line-height:1.5}
+.error{color:#b42318}
+.success{color:#16834a}
+.hidden{display:none!important}
+footer{text-align:center;color:#8391a1;font-size:12px;padding:20px}
+@media(max-width:650px){
+  .app{padding:13px}
+  .welcome{padding:24px}
+  .welcome h2{font-size:24px}
+  .stats{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .wide{grid-column:auto}
+  .topbar{padding:17px}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<!-- ACCESO -->
-<section id="pantallaLogin" class="centrado">
-  <div class="login">
-    <div class="logo">V</div>
+<header class="topbar">
+  <div class="brand">V</div>
+  <div>
     <h1>Control Horario</h1>
-    <p class="subtitulo">Vértice Servicios · Acceso de trabajadores</p>
-
-    <form id="formLogin">
-      <label for="usuario">Usuario</label>
-      <input id="usuario" type="text" placeholder="Introduce tu usuario" required>
-
-      <label for="contrasena">Contraseña</label>
-      <input id="contrasena" type="password" placeholder="Introduce tu contraseña" required>
-
-      <button class="btn btn-grande" type="submit">Iniciar sesión</button>
-      <div id="mensajeError" class="error"></div>
-    </form>
+    <p>Vértice Servicios · Registro de jornada</p>
   </div>
+  <button id="logoutBtn" class="btn light hidden">Cerrar sesión</button>
+</header>
+
+<section class="welcome">
+  <p class="eyebrow" style="color:#b8dafa">GESTIÓN DE JORNADAS</p>
+  <h2>Tu trabajo, bien organizado.</h2>
+  <p>Registra tus horas de forma sencilla y consulta el tiempo acumulado.</p>
 </section>
 
-<!-- APLICACIÓN -->
-<div id="aplicacion" class="app">
+<section id="loginSection" class="card login">
+  <p class="eyebrow">ACCESO PERSONAL</p>
+  <h3>Iniciar sesión</h3>
 
-  <header>
-    <div class="marca">VÉRTICE <span>SERVICIOS</span></div>
+  <form id="loginForm">
+    <label for="username">Usuario</label>
+    <input id="username" autocomplete="username" required
+      placeholder="Introduce tu usuario">
 
-    <div class="usuario-cabecera">
-      <span id="nombreUsuario"></span>
-      <button class="btn btn-secundario btn-pequeno" onclick="cerrarSesion()">Cerrar sesión</button>
+    <label for="password">Contraseña</label>
+    <input id="password" type="password"
+      autocomplete="current-password" required
+      placeholder="Introduce tu contraseña">
+
+    <button class="btn primary full" type="submit">
+      Entrar en mi panel →
+    </button>
+  </form>
+  <p id="loginMessage" class="message"></p>
+</section>
+
+<main id="dashboard" class="hidden">
+
+  <section class="card">
+    <p class="eyebrow">BIENVENIDO</p>
+    <h3 id="welcomeName">Mi jornada</h3>
+
+    <div class="stats">
+      <div class="stat">
+        <span>Mis horas registradas</span>
+        <strong id="personalTotal">0 h 00 min</strong>
+      </div>
+      <div class="stat">
+        <span>Días registrados</span>
+        <strong id="daysTotal">0</strong>
+      </div>
+      <div class="stat">
+        <span>Usuario</span>
+        <strong id="userLabel" style="font-size:18px">—</strong>
+      </div>
     </div>
-  </header>
+  </section>
 
-  <main class="contenedor">
+  <section class="card">
+    <p class="eyebrow">NUEVO REGISTRO</p>
+    <h3>Apuntar horas de trabajo</h3>
 
-    <section class="bienvenida">
-      <h1 id="tituloBienvenida">Mi control horario</h1>
-      <p>Consulta y registra tus horas de trabajo.</p>
-      <span id="etiquetaAdmin" class="admin-etiqueta" style="display:none">ADMINISTRADOR</span>
-    </section>
-
-    <section class="tarjetas">
-      <div class="tarjeta">
-        <small>Horas registradas</small>
-        <div class="numero" id="totalHoras">0 h</div>
+    <form id="hoursForm" class="fields">
+      <div>
+        <label for="workDate">Fecha</label>
+        <input id="workDate" type="date" required>
       </div>
 
-      <div class="tarjeta">
-        <small>Días registrados</small>
-        <div class="numero" id="totalDias">0</div>
+      <div>
+        <label for="breakTime">Descanso (minutos)</label>
+        <input id="breakTime" type="number" min="0" value="0">
       </div>
 
-      <div class="tarjeta" id="tarjetaEquipo" style="display:none">
-        <small>Horas del equipo</small>
-        <div class="numero" id="horasEquipo">0 h</div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>Registrar jornada</h2>
-
-      <form id="formRegistro" class="formulario">
-
-        <div>
-          <label for="fecha">Fecha</label>
-          <input type="date" id="fecha" required>
-        </div>
-
-        <div>
-          <label for="entrada">Hora de entrada</label>
-          <input type="time" id="entrada" required>
-        </div>
-
-        <div>
-          <label for="salida">Hora de salida</label>
-          <input type="time" id="salida" required>
-        </div>
-
-        <div>
-          <label for="descanso">Descanso (minutos)</label>
-          <input type="number" id="descanso" min="0" value="0">
-        </div>
-
-        <div class="ancho">
-          <label for="observaciones">Observaciones</label>
-          <textarea id="observaciones" rows="2" placeholder="Observaciones opcionales"></textarea>
-        </div>
-
-        <div class="ancho">
-          <button type="submit" class="btn">Guardar jornada</button>
-        </div>
-
-      </form>
-    </section>
-
-    <section class="panel">
-      <h2 id="tituloTabla">Mis jornadas</h2>
-
-      <div class="tabla-contenedor">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Trabajador</th>
-              <th>Entrada</th>
-              <th>Salida</th>
-              <th>Descanso</th>
-              <th>Horas</th>
-              <th>Observaciones</th>
-              <th id="columnaAcciones" style="display:none">Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="tablaRegistros"></tbody>
-        </table>
+      <div>
+        <label for="startTime">Hora de entrada</label>
+        <input id="startTime" type="time" required>
       </div>
 
-      <p id="sinRegistros" class="vacio">Todavía no hay jornadas registradas.</p>
-    </section>
+      <div>
+        <label for="endTime">Hora de salida</label>
+        <input id="endTime" type="time" required>
+      </div>
 
-  </main>
+      <div class="wide">
+        <label for="notes">Notas (opcional)</label>
+        <input id="notes" type="text"
+          placeholder="Lugar, tarea o comentario">
+      </div>
 
-  <footer>Vértice Servicios · Control horario</footer>
+      <button class="btn primary wide" type="submit">
+        ＋ Guardar registro
+      </button>
+    </form>
+    <p id="saveMessage" class="message"></p>
+  </section>
+
+  <section class="card">
+    <p class="eyebrow">ACTIVIDAD</p>
+    <h3>Mis registros</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Descanso</th>
+            <th>Horas</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="adminPanel" class="card hidden">
+    <div class="admin-title">
+      <div>
+        <p class="eyebrow">ADMINISTRACIÓN</p>
+        <h3>Panel de administrador</h3>
+      </div>
+      <span class="admin-tag">ADMIN</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span>Total de horas del equipo</span>
+        <strong id="teamTotal">0 h 00 min</strong>
+      </div>
+      <div class="stat">
+        <span>Registros del equipo</span>
+        <strong id="teamDays">0</strong>
+      </div>
+      <div class="stat">
+        <span>Trabajadores registrados</span>
+        <strong id="workerCount">0</strong>
+      </div>
+    </div>
+
+    <h3>Registros de todos los trabajadores</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Trabajador</th>
+            <th>Fecha</th>
+            <th>Entrada</th>
+            <th>Salida</th>
+            <th>Descanso</th>
+            <th>Horas</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody id="teamBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>Vértice Servicios · Control Horario</footer>
 </div>
 
+<iframe name="gasFrame" id="gasFrame" class="hidden"></iframe>
+
 <script>
-/*
-====================================================
-1. AÑADIR USUARIOS Y CONTRASEÑAS AQUÍ
-====================================================
+const API_URL = "https://script.google.com/macros/s/AKfycbxBM3QjFqFzyJbTr4YbLXG71YzpN3bcCsWvL60-Hs3fPTnt3KXbuitQHC7b2t3zp5vo-Q/exec";
 
-Cambia los ejemplos por los trabajadores reales.
+let token = "";
+let currentUser = null;
+let records = [];
+const pending = {};
 
-role: "admin" = administrador
-role: "empleado" = trabajador
+const $ = id => document.getElementById(id);
 
-IMPORTANTE: estas contraseñas son visibles en el código.
-No utilices contraseñas personales ni importantes.
-*/
+function uuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : (r & 3 | 8)).toString(16);
+  });
+}
 
-const usuarios = [
-  {
-    username: "admin",
-    password: "Admin2026",
-    name: "Administrador",
-    role: "admin"
-  },
-  {
-    username: "Luisa",
-    password: "luisa22",
-    name: "Luisa",
-    role: "empleado"
-  },
-  {
-    username: "empleado2",
-    password: "Trabajo456",
-    name: "Empleado 2",
-    role: "empleado"
-  }
+function api(data) {
+  return new Promise((resolve, reject) => {
+    if (!API_URL.startsWith("https://script.google.com/")) {
+      reject(new Error("Falta configurar la URL de Google Apps Script."));
+      return;
+    }
 
-  // Para añadir otro trabajador, copia un bloque:
-  // {
-  //   username: "empleado3",
-  //   password: "Trabajo789",
-  //   name: "Nombre del trabajador",
-  //   role: "empleado"
-  // }
-];
+    const nonce = uuid();
+    pending[nonce] = {resolve, reject};
 
-/*
-====================================================
-2. FUNCIONAMIENTO DEL SISTEMA
-====================================================
-*/
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = API_URL;
+    form.target = "gasFrame";
+    form.style.display = "none";
 
-let usuarioActual = null;
+    const payload = document.createElement("input");
+    payload.type = "hidden";
+    payload.name = "payload";
+    payload.value = JSON.stringify(data);
 
-const CLAVE_REGISTROS = "vertice_registros_v1";
+    const id = document.createElement("input");
+    id.type = "hidden";
+    id.name = "nonce";
+    id.value = nonce;
 
-function obtenerRegistros() {
+    form.append(payload, id);
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+
+    setTimeout(() => {
+      if (pending[nonce]) {
+        delete pending[nonce];
+        reject(new Error("No se recibió respuesta. Comprueba la conexión."));
+      }
+    }, 25000);
+  });
+}
+
+window.addEventListener("message", event => {
+  const frame = $("gasFrame");
+
+  if (event.source !== frame.contentWindow) return;
+
+  const data = event.data;
+  if (!data || data.type !== "VERTICE_RESPONSE") return;
+
+  const request = pending[data.nonce];
+  if (!request) return;
+
+  delete pending[data.nonce];
+  request.resolve(data.response);
+});
+
+function fmt(mins) {
+  return Math.floor(mins / 60) + " h " +
+    String(mins % 60).padStart(2, "0") + " min";
+}
+
+function total(list) {
+  return list.reduce((sum, r) => sum + Number(r.minutes || 0), 0);
+}
+
+function localToday() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+$("workDate").value = localToday();
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const message = $("loginMessage");
+  message.textContent = "Comprobando acceso...";
+  message.className = "message";
+
   try {
-    return JSON.parse(localStorage.getItem(CLAVE_REGISTROS)) || [];
-  } catch {
-    return [];
+    const result = await api({
+      action: "login",
+      username: $("username").value.trim(),
+      password: $("password").value
+    });
+
+    if (!result.ok) throw new Error(result.error);
+
+    token = result.token;
+    currentUser = result.user;
+
+    sessionStorage.setItem("verticeToken", token);
+    sessionStorage.setItem("verticeUser", JSON.stringify(currentUser));
+
+    $("password").value = "";
+    await showDashboard();
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = "message error";
   }
-}
-
-function guardarRegistros(registros) {
-  localStorage.setItem(CLAVE_REGISTROS, JSON.stringify(registros));
-}
-
-function escapar(texto) {
-  return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[caracter]);
-}
-
-function calcularHoras(entrada, salida, descanso) {
-  const partesEntrada = entrada.split(":").map(Number);
-  const partesSalida = salida.split(":").map(Number);
-
-  let minutosEntrada = partesEntrada[0] * 60 + partesEntrada[1];
-  let minutosSalida = partesSalida[0] * 60 + partesSalida[1];
-
-  // Permite jornadas que terminan después de medianoche.
-  if (minutosSalida < minutosEntrada) {
-    minutosSalida += 24 * 60;
-  }
-
-  const total = minutosSalida - minutosEntrada - descanso;
-
-  if (total <= 0) return null;
-
-  return total;
-}
-
-function formatoHoras(minutos) {
-  const horas = Math.floor(minutos / 60);
-  const resto = minutos % 60;
-  return horas + " h " + resto + " min";
-}
-
-/*
-====================================================
-3. INICIAR SESIÓN
-====================================================
-*/
-
-document.getElementById("formLogin").addEventListener("submit", function(e) {
-  e.preventDefault();
-
-  const usuario = document.getElementById("usuario").value.trim();
-  const contrasena = document.getElementById("contrasena").value;
-
-  const encontrado = usuarios.find(u =>
-    u.username === usuario && u.password === contrasena
-  );
-
-  if (!encontrado) {
-    document.getElementById("mensajeError").textContent =
-      "Usuario o contraseña incorrectos.";
-    return;
-  }
-
-  usuarioActual = encontrado;
-
-  document.getElementById("pantallaLogin").style.display = "none";
-  document.getElementById("aplicacion").style.display = "block";
-
-  document.getElementById("nombreUsuario").textContent = encontrado.name;
-  document.getElementById("tituloBienvenida").textContent =
-    encontrado.role === "admin"
-      ? "Panel de administración"
-      : "Hola, " + encontrado.name;
-
-  document.getElementById("etiquetaAdmin").style.display =
-    encontrado.role === "admin" ? "inline-block" : "none";
-
-  document.getElementById("tarjetaEquipo").style.display =
-    encontrado.role === "admin" ? "block" : "none";
-
-  document.getElementById("columnaAcciones").style.display =
-    encontrado.role === "admin" ? "table-cell" : "none";
-
-  document.getElementById("tituloTabla").textContent =
-    encontrado.role === "admin" ? "Todos los registros" : "Mis jornadas";
-
-  document.getElementById("fecha").value =
-    new Date().toLocaleDateString("en-CA");
-
-  actualizarPanel();
 });
 
-/*
-====================================================
-4. CERRAR SESIÓN
-====================================================
-*/
+async function showDashboard() {
+  $("loginSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
 
-function cerrarSesion() {
-  usuarioActual = null;
+  $("welcomeName").textContent = "Hola, " + currentUser.name;
+  $("userLabel").textContent = currentUser.username;
 
-  document.getElementById("aplicacion").style.display = "none";
-  document.getElementById("pantallaLogin").style.display = "flex";
+  $("adminPanel").classList.toggle(
+    "hidden",
+    currentUser.role !== "admin"
+  );
 
-  document.getElementById("formLogin").reset();
-  document.getElementById("mensajeError").textContent = "";
+  await loadRecords();
 }
 
-/*
-====================================================
-5. GUARDAR UNA JORNADA
-====================================================
-*/
+async function loadRecords() {
+  const result = await api({
+    action: "list",
+    token: token
+  });
 
-document.getElementById("formRegistro").addEventListener("submit", function(e) {
+  if (!result.ok) {
+    logout();
+    throw new Error(result.error);
+  }
+
+  records = result.records || [];
+  render();
+}
+
+function addCell(row, value) {
+  const cell = document.createElement("td");
+  cell.textContent = value == null ? "" : String(value);
+  row.appendChild(cell);
+}
+
+function render() {
+  const own = records.filter(r =>
+    r.username === currentUser.username
+  );
+
+  $("personalTotal").textContent = fmt(total(own));
+  $("daysTotal").textContent = own.length;
+
+  const body = $("recordsBody");
+  body.replaceChildren();
+
+  if (!own.length) {
+    const row = body.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 5;
+    cell.textContent = "Todavía no tienes registros.";
+  }
+
+  own.forEach(r => {
+    const row = body.insertRow();
+    addCell(row, r.date);
+    addCell(row, r.start + " – " + r.end);
+    addCell(row, r.pause + " min");
+    addCell(row, fmt(r.minutes));
+    addCell(row, r.note || "—");
+  });
+
+  if (currentUser.role === "admin") {
+    $("teamTotal").textContent = fmt(total(records));
+    $("teamDays").textContent = records.length;
+
+    $("workerCount").textContent =
+      new Set(records.map(r => r.username)).size;
+
+    const teamBody = $("teamBody");
+    teamBody.replaceChildren();
+
+    if (!records.length) {
+      const row = teamBody.insertRow();
+      const cell = row.insertCell();
+      cell.colSpan = 7;
+      cell.textContent = "Todavía no hay jornadas registradas.";
+    }
+
+    records.forEach(r => {
+      const row = teamBody.insertRow();
+      addCell(row, r.name);
+      addCell(row, r.date);
+      addCell(row, r.start);
+      addCell(row, r.end);
+      addCell(row, r.pause + " min");
+      addCell(row, fmt(r.minutes));
+      addCell(row, r.note || "—");
+    });
+  }
+}
+
+$("hoursForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  if (!usuarioActual) return;
+  const message = $("saveMessage");
+  message.textContent = "Guardando registro...";
+  message.className = "message";
 
-  const fecha = document.getElementById("fecha").value;
-  const entrada = document.getElementById("entrada").value;
-  const salida = document.getElementById("salida").value;
-  const descanso = Number(document.getElementById("descanso").value) || 0;
-  const observaciones = document.getElementById("observaciones").value.trim();
+  try {
+    const result = await api({
+      action: "add",
+      token: token,
+      date: $("workDate").value,
+      start: $("startTime").value,
+      end: $("endTime").value,
+      pause: $("breakTime").value,
+      note: $("notes").value
+    });
 
-  if (!fecha || !entrada || !salida) {
-    alert("Completa la fecha, la entrada y la salida.");
-    return;
+    if (!result.ok) throw new Error(result.error);
+
+    message.textContent = "¡Registro guardado correctamente!";
+    message.className = "message success";
+
+    $("hoursForm").reset();
+    $("workDate").value = localToday();
+    $("breakTime").value = 0;
+
+    await loadRecords();
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = "message error";
   }
-
-  if (descanso < 0 || !Number.isFinite(descanso)) {
-    alert("El descanso no es válido.");
-    return;
-  }
-
-  const minutos = calcularHoras(entrada, salida, descanso);
-
-  if (minutos === null) {
-    alert("La jornada debe tener una duración superior al descanso.");
-    return;
-  }
-
-  const registros = obtenerRegistros();
-
-  registros.push({
-    id: Date.now().toString() + Math.random().toString(16).slice(2),
-    username: usuarioActual.username,
-    trabajador: usuarioActual.name,
-    fecha,
-    entrada,
-    salida,
-    descanso,
-    observaciones,
-    minutos
-  });
-
-  guardarRegistros(registros);
-
-  document.getElementById("formRegistro").reset();
-  document.getElementById("fecha").value =
-    new Date().toLocaleDateString("en-CA");
-
-  document.getElementById("descanso").value = 0;
-
-  alert("Jornada guardada correctamente.");
-  actualizarPanel();
 });
 
-/*
-====================================================
-6. MOSTRAR REGISTROS Y TOTALES
-====================================================
-*/
+async function logout() {
+  const oldToken = token;
 
-function actualizarPanel() {
-  if (!usuarioActual) return;
+  token = "";
+  currentUser = null;
+  records = [];
 
-  const todos = obtenerRegistros();
+  sessionStorage.removeItem("verticeToken");
+  sessionStorage.removeItem("verticeUser");
 
-  const esAdmin = usuarioActual.role === "admin";
+  $("dashboard").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("loginMessage").textContent = "";
+  $("loginForm").reset();
 
-  const propios = todos.filter(r =>
-    r.username === usuarioActual.username
-  );
-
-  const visibles = esAdmin ? todos : propios;
-
-  const totalPropio = propios.reduce((suma, r) => suma + r.minutos, 0);
-  const totalEquipo = todos.reduce((suma, r) => suma + r.minutos, 0);
-
-  document.getElementById("totalHoras").textContent =
-    formatoHoras(totalPropio);
-
-  document.getElementById("totalDias").textContent =
-    propios.length;
-
-  if (esAdmin) {
-    document.getElementById("horasEquipo").textContent =
-      formatoHoras(totalEquipo);
+  if (oldToken) {
+    try {
+      await api({action:"logout", token:oldToken});
+    } catch (e) {}
   }
-
-  const tabla = document.getElementById("tablaRegistros");
-  const sinRegistros = document.getElementById("sinRegistros");
-
-  tabla.innerHTML = "";
-
-  const ordenados = [...visibles].sort((a, b) =>
-    b.fecha.localeCompare(a.fecha)
-  );
-
-  if (ordenados.length === 0) {
-    sinRegistros.style.display = "block";
-  } else {
-    sinRegistros.style.display = "none";
-  }
-
-  ordenados.forEach(registro => {
-    const fila = document.createElement("tr");
-
-    fila.innerHTML = `
-      <td>${escapar(registro.fecha)}</td>
-      <td>${escapar(registro.trabajador)}</td>
-      <td>${escapar(registro.entrada)}</td>
-      <td>${escapar(registro.salida)}</td>
-      <td>${escapar(registro.descanso)} min</td>
-      <td><strong>${formatoHoras(registro.minutos)}</strong></td>
-      <td>${escapar(registro.observaciones || "-")}</td>
-      ${esAdmin ? `
-        <td>
-          <button class="btn btn-peligro btn-pequeno"
-            onclick="eliminarRegistro('${escapar(registro.id)}')">
-            Eliminar
-          </button>
-        </td>
-      ` : ""}
-    `;
-
-    tabla.appendChild(fila);
-  });
 }
 
-/*
-====================================================
-7. ELIMINAR REGISTROS (SOLO ADMINISTRADOR)
-====================================================
-*/
+$("logoutBtn").addEventListener("click", logout);
 
-function eliminarRegistro(id) {
-  if (!usuarioActual || usuarioActual.role !== "admin") {
-    alert("No tienes permiso para realizar esta acción.");
-    return;
+async function restoreSession() {
+  const savedToken = sessionStorage.getItem("verticeToken");
+  const savedUser = sessionStorage.getItem("verticeUser");
+
+  if (!savedToken || !savedUser) return;
+
+  token = savedToken;
+  currentUser = JSON.parse(savedUser);
+
+  try {
+    await showDashboard();
+  } catch (e) {
+    logout();
   }
-
-  if (!confirm("¿Seguro que quieres eliminar este registro?")) return;
-
-  const registros = obtenerRegistros().filter(r => r.id !== id);
-
-  guardarRegistros(registros);
-  actualizarPanel();
 }
+
+restoreSession();
 </script>
-
 </body>
 </html>
