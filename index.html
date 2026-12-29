@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Control Horario | Vértice Servicios</title>
 
+<!-- LIBRERÍA PARA GENERAR EXCEL -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -61,7 +64,12 @@ button { cursor: pointer; }
 }
 
 h1 { font-size: 25px; margin: 0 0 8px; }
-.subtitulo { color: var(--gris); font-size: 14px; margin-bottom: 28px; }
+
+.subtitulo {
+  color: var(--gris);
+  font-size: 14px;
+  margin-bottom: 28px;
+}
 
 label {
   display: block;
@@ -92,11 +100,41 @@ input:focus, textarea:focus { border-color: var(--azul); }
 }
 
 .btn:hover { background: var(--azul-oscuro); }
-.btn-grande { width: 100%; margin-top: 23px; }
-.btn-secundario { background: #eaf1fc; color: var(--azul); }
-.btn-peligro { background: #fff0f0; color: #c73535; }
-.btn-pequeno { padding: 8px 11px; font-size: 12px; }
-.btn-editar { background: #eaf1fc; color: var(--azul); }
+
+.btn-grande {
+  width: 100%;
+  margin-top: 23px;
+}
+
+.btn-secundario {
+  background: #eaf1fc;
+  color: var(--azul);
+}
+
+.btn-peligro {
+  background: #fff0f0;
+  color: #c73535;
+}
+
+.btn-pequeno {
+  padding: 8px 11px;
+  font-size: 12px;
+}
+
+.btn-editar {
+  background: #eaf1fc;
+  color: var(--azul);
+}
+
+.btn-excel {
+  background: #16834a;
+  color: white;
+  margin-bottom: 20px;
+}
+
+.btn-excel:hover {
+  background: #116738;
+}
 
 .error {
   color: #c73535;
@@ -116,7 +154,11 @@ header {
   gap: 15px;
 }
 
-.marca { font-weight: 800; font-size: 19px; }
+.marca {
+  font-weight: 800;
+  font-size: 19px;
+}
+
 .marca span { color: var(--azul); }
 
 .usuario-cabecera {
@@ -133,7 +175,11 @@ header {
 }
 
 .bienvenida { margin-bottom: 25px; }
-.bienvenida p { color: var(--gris); font-size: 14px; }
+
+.bienvenida p {
+  color: var(--gris);
+  font-size: 14px;
+}
 
 .tarjetas {
   display: grid;
@@ -149,8 +195,16 @@ header {
   border: 1px solid var(--borde);
 }
 
-.tarjeta small { color: var(--gris); font-size: 13px; }
-.numero { font-size: 27px; font-weight: 800; margin-top: 12px; }
+.tarjeta small {
+  color: var(--gris);
+  font-size: 13px;
+}
+
+.numero {
+  font-size: 27px;
+  font-weight: 800;
+  margin-top: 12px;
+}
 
 .panel {
   background: white;
@@ -160,7 +214,10 @@ header {
   margin-bottom: 22px;
 }
 
-.panel h2 { font-size: 18px; margin: 0 0 20px; }
+.panel h2 {
+  font-size: 18px;
+  margin: 0 0 20px;
+}
 
 .formulario {
   display: grid;
@@ -169,6 +226,7 @@ header {
 }
 
 .formulario label { margin-top: 5px; }
+
 .formulario .ancho { grid-column: 1 / -1; }
 
 .tabla-contenedor { overflow-x: auto; }
@@ -186,7 +244,11 @@ th, td {
   text-align: left;
 }
 
-th { color: var(--gris); font-weight: 600; }
+th {
+  color: var(--gris);
+  font-weight: 600;
+}
+
 td { color: var(--texto); }
 
 .vacio {
@@ -296,6 +358,7 @@ footer {
       </div>
     </section>
 
+    <!-- REGISTRO DE JORNADA -->
     <section class="panel">
       <h2>Registrar jornada</h2>
 
@@ -332,6 +395,7 @@ footer {
 
         <div class="ancho">
           <button type="submit" class="btn" id="botonGuardar">Guardar jornada</button>
+
           <button type="button" class="btn btn-secundario" id="botonCancelar" style="display:none" onclick="cancelarEdicion()">
             Cancelar edición
           </button>
@@ -340,8 +404,13 @@ footer {
       </form>
     </section>
 
+    <!-- TABLA DE JORNADAS -->
     <section class="panel">
       <h2 id="tituloTabla">Mis jornadas</h2>
+
+      <button class="btn btn-excel" onclick="exportarExcel()">
+        📊 Descargar Excel
+      </button>
 
       <div class="tabla-contenedor">
         <table>
@@ -357,11 +426,14 @@ footer {
               <th>Acciones</th>
             </tr>
           </thead>
+
           <tbody id="tablaRegistros"></tbody>
         </table>
       </div>
 
-      <p id="sinRegistros" class="vacio">Todavía no hay jornadas registradas.</p>
+      <p id="sinRegistros" class="vacio">
+        Todavía no hay jornadas registradas.
+      </p>
     </section>
 
   </main>
@@ -371,7 +443,9 @@ footer {
 
 <script>
 
-/* USUARIOS */
+/* =========================================
+   1. USUARIOS
+========================================= */
 
 const usuarios = [
   {
@@ -394,7 +468,9 @@ const usuarios = [
   }
 ];
 
-/* FUNCIONAMIENTO */
+/* =========================================
+   2. VARIABLES Y ALMACENAMIENTO
+========================================= */
 
 let usuarioActual = null;
 let registroEditando = null;
@@ -444,10 +520,13 @@ function calcularHoras(entrada, salida, descanso) {
 function formatoHoras(minutos) {
   const horas = Math.floor(minutos / 60);
   const resto = minutos % 60;
+
   return horas + " h " + resto + " min";
 }
 
-/* INICIAR SESIÓN */
+/* =========================================
+   3. INICIAR SESIÓN
+========================================= */
 
 document.getElementById("formLogin").addEventListener("submit", function(e) {
   e.preventDefault();
@@ -492,11 +571,14 @@ document.getElementById("formLogin").addEventListener("submit", function(e) {
   actualizarPanel();
 });
 
-/* CERRAR SESIÓN */
+/* =========================================
+   4. CERRAR SESIÓN
+========================================= */
 
 function cerrarSesion() {
-  usuarioActual = null;
   cancelarEdicion();
+
+  usuarioActual = null;
 
   document.getElementById("aplicacion").style.display = "none";
   document.getElementById("pantallaLogin").style.display = "flex";
@@ -505,7 +587,9 @@ function cerrarSesion() {
   document.getElementById("mensajeError").textContent = "";
 }
 
-/* GUARDAR Y MODIFICAR JORNADAS */
+/* =========================================
+   5. GUARDAR Y MODIFICAR JORNADAS
+========================================= */
 
 document.getElementById("formRegistro").addEventListener("submit", function(e) {
   e.preventDefault();
@@ -592,13 +676,12 @@ document.getElementById("formRegistro").addEventListener("submit", function(e) {
 
   cancelarEdicion();
 
-  document.getElementById("fecha").value =
-    new Date().toLocaleDateString("en-CA");
-
   actualizarPanel();
 });
 
-/* EDITAR JORNADA */
+/* =========================================
+   6. EDITAR JORNADAS
+========================================= */
 
 function editarRegistro(id) {
   if (!usuarioActual) return;
@@ -630,13 +713,15 @@ function editarRegistro(id) {
   document.getElementById("botonGuardar").textContent = "Guardar cambios";
   document.getElementById("botonCancelar").style.display = "inline-block";
 
-  document.querySelector(".panel").scrollIntoView({
+  document.getElementById("modoEdicion").scrollIntoView({
     behavior: "smooth",
-    block: "start"
+    block: "center"
   });
 }
 
-/* CANCELAR EDICIÓN */
+/* =========================================
+   7. CANCELAR EDICIÓN
+========================================= */
 
 function cancelarEdicion() {
   registroEditando = null;
@@ -655,7 +740,9 @@ function cancelarEdicion() {
   }
 }
 
-/* MOSTRAR REGISTROS Y TOTALES */
+/* =========================================
+   8. MOSTRAR REGISTROS Y TOTALES
+========================================= */
 
 function actualizarPanel() {
   if (!usuarioActual) return;
@@ -670,8 +757,13 @@ function actualizarPanel() {
 
   const visibles = esAdmin ? todos : propios;
 
-  const totalPropio = propios.reduce((suma, r) => suma + Number(r.minutos || 0), 0);
-  const totalEquipo = todos.reduce((suma, r) => suma + Number(r.minutos || 0), 0);
+  const totalPropio = propios.reduce(
+    (suma, r) => suma + Number(r.minutos || 0), 0
+  );
+
+  const totalEquipo = todos.reduce(
+    (suma, r) => suma + Number(r.minutos || 0), 0
+  );
 
   document.getElementById("totalHoras").textContent =
     formatoHoras(totalPropio);
@@ -697,6 +789,7 @@ function actualizarPanel() {
     ordenados.length === 0 ? "block" : "none";
 
   ordenados.forEach(registro => {
+
     const fila = document.createElement("tr");
 
     const puedeModificar =
@@ -717,6 +810,7 @@ function actualizarPanel() {
               onclick="editarRegistro('${escapar(registro.id)}')">
               Editar
             </button>
+
             <button class="btn btn-peligro btn-pequeno"
               onclick="eliminarRegistro('${escapar(registro.id)}')">
               Eliminar
@@ -730,12 +824,15 @@ function actualizarPanel() {
   });
 }
 
-/* ELIMINAR REGISTROS */
+/* =========================================
+   9. ELIMINAR REGISTROS
+========================================= */
 
 function eliminarRegistro(id) {
   if (!usuarioActual) return;
 
   const registros = obtenerRegistros();
+
   const registro = registros.find(r => r.id === id);
 
   if (!registro) {
@@ -764,6 +861,124 @@ function eliminarRegistro(id) {
   actualizarPanel();
 
   alert("Registro eliminado correctamente.");
+}
+
+/* =========================================
+   10. EXPORTAR REGISTROS A EXCEL
+========================================= */
+
+function exportarExcel() {
+
+  if (!usuarioActual) {
+    alert("Debes iniciar sesión.");
+    return;
+  }
+
+  if (typeof XLSX === "undefined") {
+    alert("No se ha podido cargar la herramienta de Excel. Comprueba tu conexión a Internet.");
+    return;
+  }
+
+  const todos = obtenerRegistros();
+
+  // Administrador: todos los trabajadores.
+  // Empleado: solamente sus propias jornadas.
+
+  const registros = usuarioActual.role === "admin"
+    ? todos
+    : todos.filter(r => r.username === usuarioActual.username);
+
+  if (registros.length === 0) {
+    alert("No hay jornadas registradas para exportar.");
+    return;
+  }
+
+  const datos = [
+    [
+      "Fecha",
+      "Trabajador",
+      "Usuario",
+      "Hora de entrada",
+      "Hora de salida",
+      "Descanso (minutos)",
+      "Horas trabajadas",
+      "Observaciones"
+    ]
+  ];
+
+  const ordenados = [...registros].sort((a, b) =>
+    a.fecha.localeCompare(b.fecha)
+  );
+
+  ordenados.forEach(registro => {
+
+    const minutos = Number(registro.minutos) || 0;
+
+    const horas = Math.floor(minutos / 60);
+    const resto = minutos % 60;
+
+    datos.push([
+      registro.fecha,
+      registro.trabajador,
+      registro.username,
+      registro.entrada,
+      registro.salida,
+      Number(registro.descanso) || 0,
+      horas + " h " + resto + " min",
+      registro.observaciones || "-"
+    ]);
+
+  });
+
+  const hoja = XLSX.utils.aoa_to_sheet(datos);
+
+  // Ajustar anchura de las columnas.
+
+  hoja["!cols"] = [
+    { wch: 15 },
+    { wch: 22 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 22 },
+    { wch: 20 },
+    { wch: 40 }
+  ];
+
+  // Crear libro Excel.
+
+  const libro = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    libro,
+    hoja,
+    "Control horario"
+  );
+
+  // Activar filtros.
+
+  hoja["!autofilter"] = {
+    ref: hoja["!ref"]
+  };
+
+  // Congelar la primera fila.
+
+  hoja["!freeze"] = {
+    xSplit: 0,
+    ySplit: 1
+  };
+
+  // Nombre del archivo.
+
+  const fechaActual = new Date().toISOString().slice(0, 10);
+
+  const nombreArchivo = usuarioActual.role === "admin"
+    ? "Vertice_Servicios_Control_Horario_" + fechaActual + ".xlsx"
+    : "Mis_Jornadas_" + fechaActual + ".xlsx";
+
+  XLSX.writeFile(libro, nombreArchivo);
+
+  alert("¡Excel generado correctamente!");
 }
 
 </script>
