@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Control Horario | Vértice Servicios</title>
 
-<!-- LIBRERÍA EXCEL -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
@@ -795,6 +794,7 @@ function actualizarPanel() {
 
     fila.innerHTML = `
       <td>${escapar(registro.fecha)}</td>
+      <td>${escapar(registro.trabajador)}</td>
       <td>${escapar(registro.entrada)}</td>
       <td>${escapar(registro.salida)}</td>
       <td>${escapar(registro.descanso)} min</td>
@@ -890,14 +890,12 @@ function exportarExcel() {
     return;
   }
 
-  // ENCABEZADOS DEL EXCEL
+  // ENCABEZADOS DEL EXCEL: SOLO CUATRO COLUMNAS
 
   const datos = [[
     "Fecha",
-    "Nombre",
     "Hora de entrada",
     "Hora de salida",
-    "Total de horas trabajadas",
     "Observaciones"
   ]];
 
@@ -917,68 +915,55 @@ function exportarExcel() {
       registro.fecha,
       registro.entrada,
       registro.salida,
-      minutos / 1440,
       registro.observaciones || "-"
     ]);
 
   });
 
-  // FILA FINAL CON LA SUMA TOTAL
+  // FILA FINAL CON LA SUMA TOTAL DE HORAS
+
+  const filaTotal = datos.length + 1;
 
   datos.push([
+    "TOTAL DE HORAS TRABAJADAS",
     "",
     "",
-    "",
-    "TOTAL",
-    sumaTotalMinutos / 1440,
-    ""
+    sumaTotalMinutos / 1440
   ]);
 
   // CREAR HOJA EXCEL
 
   const hoja = XLSX.utils.aoa_to_sheet(datos);
 
-  // FORMATO DE HORAS: duración acumulada [h]:mm
+  // UNIR LAS TRES PRIMERAS CELDAS DE LA FILA TOTAL
 
-  for (let fila = 1; fila <= ordenados.length + 1; fila++) {
-    const celda = hoja["E" + (fila + 1)];
-
-    if (celda) {
-      celda.t = "n";
-      celda.z = '[h]" h "mm" min"';
+  hoja["!merges"] = [
+    {
+      s: { r: filaTotal - 1, c: 0 },
+      e: { r: filaTotal - 1, c: 2 }
     }
-  }
+  ];
 
-  // FORMATO DE LA FILA TOTAL
+  // FORMATO DE LA DURACIÓN TOTAL: HORAS Y MINUTOS
 
-  const filaTotal = ordenados.length + 2;
+  const celdaTotal = "D" + filaTotal;
 
-  hoja["D" + filaTotal] = {
-    t: "s",
-    v: "TOTAL"
-  };
-
-  hoja["E" + filaTotal] = {
-    t: "n",
-    v: sumaTotalMinutos / 1440,
-    z: '[h]" h "mm" min"'
-  };
+  hoja[celdaTotal].t = "n";
+  hoja[celdaTotal].z = '[h]" h "mm" min"';
 
   // ANCHURA DE COLUMNAS
 
   hoja["!cols"] = [
-    { wch: 15 },
+    { wch: 18 },
     { wch: 22 },
-    { wch: 20 },
-    { wch: 20 },
-    { wch: 30 },
+    { wch: 22 },
     { wch: 40 }
   ];
 
-  // FILTROS
+  // FILTROS SOLO PARA LOS REGISTROS
 
   hoja["!autofilter"] = {
-    ref: "A1:F" + (ordenados.length + 1)
+    ref: "A1:D" + ordenados.length + 1
   };
 
   // CREAR LIBRO
