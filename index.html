@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Control Horario | Vértice Servicios</title>
 
-<!-- LIBRERÍA PARA GENERAR EXCEL -->
+<!-- LIBRERÍA EXCEL -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
@@ -132,9 +132,7 @@ input:focus, textarea:focus { border-color: var(--azul); }
   margin-bottom: 20px;
 }
 
-.btn-excel:hover {
-  background: #116738;
-}
+.btn-excel:hover { background: #116738; }
 
 .error {
   color: #c73535;
@@ -864,7 +862,7 @@ function eliminarRegistro(id) {
 }
 
 /* =========================================
-   10. EXPORTAR REGISTROS A EXCEL
+   10. EXPORTAR EXCEL
 ========================================= */
 
 function exportarExcel() {
@@ -875,14 +873,14 @@ function exportarExcel() {
   }
 
   if (typeof XLSX === "undefined") {
-    alert("No se ha podido cargar la herramienta de Excel. Comprueba tu conexión a Internet.");
+    alert("No se ha podido cargar Excel. Comprueba tu conexión a Internet.");
     return;
   }
 
   const todos = obtenerRegistros();
 
-  // Administrador: todos los trabajadores.
-  // Empleado: solamente sus propias jornadas.
+  // Administrador: todos los registros.
+  // Trabajador: solamente sus propios registros.
 
   const registros = usuarioActual.role === "admin"
     ? todos
@@ -893,59 +891,99 @@ function exportarExcel() {
     return;
   }
 
-  const datos = [
-    [
-      "Fecha",
-      "Trabajador",
-      "Usuario",
-      "Hora de entrada",
-      "Hora de salida",
-      "Descanso (minutos)",
-      "Horas trabajadas",
-      "Observaciones"
-    ]
-  ];
+  // ENCABEZADOS DEL EXCEL
+
+  const datos = [[
+    "Fecha",
+    "Nombre",
+    "Hora de entrada",
+    "Hora de salida",
+    "Total de horas trabajadas",
+    "Observaciones"
+  ]];
 
   const ordenados = [...registros].sort((a, b) =>
     a.fecha.localeCompare(b.fecha)
   );
 
+  let sumaTotalMinutos = 0;
+
   ordenados.forEach(registro => {
 
     const minutos = Number(registro.minutos) || 0;
 
-    const horas = Math.floor(minutos / 60);
-    const resto = minutos % 60;
+    sumaTotalMinutos += minutos;
 
     datos.push([
       registro.fecha,
       registro.trabajador,
-      registro.username,
       registro.entrada,
       registro.salida,
-      Number(registro.descanso) || 0,
-      horas + " h " + resto + " min",
+      minutos / 1440,
       registro.observaciones || "-"
     ]);
 
   });
 
+  // FILA FINAL CON LA SUMA TOTAL
+
+  datos.push([
+    "",
+    "",
+    "",
+    "TOTAL",
+    sumaTotalMinutos / 1440,
+    ""
+  ]);
+
+  // CREAR HOJA EXCEL
+
   const hoja = XLSX.utils.aoa_to_sheet(datos);
 
-  // Ajustar anchura de las columnas.
+  // FORMATO DE HORAS: duración acumulada [h]:mm
+
+  for (let fila = 1; fila <= ordenados.length + 1; fila++) {
+    const celda = hoja["E" + (fila + 1)];
+
+    if (celda) {
+      celda.t = "n";
+      celda.z = '[h]" h "mm" min"';
+    }
+  }
+
+  // FORMATO DE LA FILA TOTAL
+
+  const filaTotal = ordenados.length + 2;
+
+  hoja["D" + filaTotal] = {
+    t: "s",
+    v: "TOTAL"
+  };
+
+  hoja["E" + filaTotal] = {
+    t: "n",
+    v: sumaTotalMinutos / 1440,
+    z: '[h]" h "mm" min"'
+  };
+
+  // ANCHURA DE COLUMNAS
 
   hoja["!cols"] = [
     { wch: 15 },
     { wch: 22 },
-    { wch: 18 },
-    { wch: 18 },
-    { wch: 18 },
-    { wch: 22 },
     { wch: 20 },
+    { wch: 20 },
+    { wch: 30 },
     { wch: 40 }
   ];
 
-  // Crear libro Excel.
+  // FILTROS
+
+  hoja["!autofilter"] = {
+    ref: "A1:F" + (ordenados.length + 1)
+  };
+
+  // CREAR LIBRO
 
   const libro = XLSX.utils.book_new();
 
@@ -955,20 +993,7 @@ function exportarExcel() {
     "Control horario"
   );
 
-  // Activar filtros.
-
-  hoja["!autofilter"] = {
-    ref: hoja["!ref"]
-  };
-
-  // Congelar la primera fila.
-
-  hoja["!freeze"] = {
-    xSplit: 0,
-    ySplit: 1
-  };
-
-  // Nombre del archivo.
+  // NOMBRE DEL ARCHIVO
 
   const fechaActual = new Date().toISOString().slice(0, 10);
 
