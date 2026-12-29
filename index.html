@@ -27,10 +27,7 @@ body {
   color: var(--texto);
 }
 
-button, input, textarea {
-  font: inherit;
-}
-
+button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 
 .centrado {
@@ -83,9 +80,7 @@ input, textarea {
   color: var(--texto);
 }
 
-input:focus, textarea:focus {
-  border-color: var(--azul);
-}
+input:focus, textarea:focus { border-color: var(--azul); }
 
 .btn {
   border: 0;
@@ -101,6 +96,7 @@ input:focus, textarea:focus {
 .btn-secundario { background: #eaf1fc; color: var(--azul); }
 .btn-peligro { background: #fff0f0; color: #c73535; }
 .btn-pequeno { padding: 8px 11px; font-size: 12px; }
+.btn-editar { background: #eaf1fc; color: var(--azul); }
 
 .error {
   color: #c73535;
@@ -173,7 +169,6 @@ header {
 }
 
 .formulario label { margin-top: 5px; }
-
 .formulario .ancho { grid-column: 1 / -1; }
 
 .tabla-contenedor { overflow-x: auto; }
@@ -181,7 +176,7 @@ header {
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 650px;
+  min-width: 750px;
   font-size: 13px;
 }
 
@@ -208,6 +203,20 @@ td { color: var(--texto); }
   border-radius: 20px;
   font-size: 11px;
   font-weight: 700;
+}
+
+.botones-acciones {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.modo-edicion {
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: none;
 }
 
 footer {
@@ -290,6 +299,10 @@ footer {
     <section class="panel">
       <h2>Registrar jornada</h2>
 
+      <div id="modoEdicion" class="modo-edicion">
+        Estás modificando una jornada existente.
+      </div>
+
       <form id="formRegistro" class="formulario">
 
         <div>
@@ -318,7 +331,10 @@ footer {
         </div>
 
         <div class="ancho">
-          <button type="submit" class="btn">Guardar jornada</button>
+          <button type="submit" class="btn" id="botonGuardar">Guardar jornada</button>
+          <button type="button" class="btn btn-secundario" id="botonCancelar" style="display:none" onclick="cancelarEdicion()">
+            Cancelar edición
+          </button>
         </div>
 
       </form>
@@ -338,7 +354,7 @@ footer {
               <th>Descanso</th>
               <th>Horas</th>
               <th>Observaciones</th>
-              <th id="columnaAcciones" style="display:none">Acciones</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody id="tablaRegistros"></tbody>
@@ -354,19 +370,8 @@ footer {
 </div>
 
 <script>
-/*
-====================================================
-1. AÑADIR USUARIOS Y CONTRASEÑAS AQUÍ
-====================================================
 
-Cambia los ejemplos por los trabajadores reales.
-
-role: "admin" = administrador
-role: "empleado" = trabajador
-
-IMPORTANTE: estas contraseñas son visibles en el código.
-No utilices contraseñas personales ni importantes.
-*/
+/* USUARIOS */
 
 const usuarios = [
   {
@@ -387,23 +392,12 @@ const usuarios = [
     name: "Empleado 2",
     role: "empleado"
   }
-
-  // Para añadir otro trabajador, copia un bloque:
-  // {
-  //   username: "empleado3",
-  //   password: "Trabajo789",
-  //   name: "Nombre del trabajador",
-  //   role: "empleado"
-  // }
 ];
 
-/*
-====================================================
-2. FUNCIONAMIENTO DEL SISTEMA
-====================================================
-*/
+/* FUNCIONAMIENTO */
 
 let usuarioActual = null;
+let registroEditando = null;
 
 const CLAVE_REGISTROS = "vertice_registros_v1";
 
@@ -436,7 +430,6 @@ function calcularHoras(entrada, salida, descanso) {
   let minutosEntrada = partesEntrada[0] * 60 + partesEntrada[1];
   let minutosSalida = partesSalida[0] * 60 + partesSalida[1];
 
-  // Permite jornadas que terminan después de medianoche.
   if (minutosSalida < minutosEntrada) {
     minutosSalida += 24 * 60;
   }
@@ -454,11 +447,7 @@ function formatoHoras(minutos) {
   return horas + " h " + resto + " min";
 }
 
-/*
-====================================================
-3. INICIAR SESIÓN
-====================================================
-*/
+/* INICIAR SESIÓN */
 
 document.getElementById("formLogin").addEventListener("submit", function(e) {
   e.preventDefault();
@@ -482,6 +471,7 @@ document.getElementById("formLogin").addEventListener("submit", function(e) {
   document.getElementById("aplicacion").style.display = "block";
 
   document.getElementById("nombreUsuario").textContent = encontrado.name;
+
   document.getElementById("tituloBienvenida").textContent =
     encontrado.role === "admin"
       ? "Panel de administración"
@@ -493,9 +483,6 @@ document.getElementById("formLogin").addEventListener("submit", function(e) {
   document.getElementById("tarjetaEquipo").style.display =
     encontrado.role === "admin" ? "block" : "none";
 
-  document.getElementById("columnaAcciones").style.display =
-    encontrado.role === "admin" ? "table-cell" : "none";
-
   document.getElementById("tituloTabla").textContent =
     encontrado.role === "admin" ? "Todos los registros" : "Mis jornadas";
 
@@ -505,14 +492,11 @@ document.getElementById("formLogin").addEventListener("submit", function(e) {
   actualizarPanel();
 });
 
-/*
-====================================================
-4. CERRAR SESIÓN
-====================================================
-*/
+/* CERRAR SESIÓN */
 
 function cerrarSesion() {
   usuarioActual = null;
+  cancelarEdicion();
 
   document.getElementById("aplicacion").style.display = "none";
   document.getElementById("pantallaLogin").style.display = "flex";
@@ -521,11 +505,7 @@ function cerrarSesion() {
   document.getElementById("mensajeError").textContent = "";
 }
 
-/*
-====================================================
-5. GUARDAR UNA JORNADA
-====================================================
-*/
+/* GUARDAR Y MODIFICAR JORNADAS */
 
 document.getElementById("formRegistro").addEventListener("submit", function(e) {
   e.preventDefault();
@@ -555,37 +535,127 @@ document.getElementById("formRegistro").addEventListener("submit", function(e) {
     return;
   }
 
-  const registros = obtenerRegistros();
+  let registros = obtenerRegistros();
 
-  registros.push({
-    id: Date.now().toString() + Math.random().toString(16).slice(2),
-    username: usuarioActual.username,
-    trabajador: usuarioActual.name,
-    fecha,
-    entrada,
-    salida,
-    descanso,
-    observaciones,
-    minutos
-  });
+  if (registroEditando) {
+
+    const indice = registros.findIndex(r =>
+      r.id === registroEditando
+    );
+
+    if (indice === -1) {
+      alert("No se encuentra el registro que quieres modificar.");
+      cancelarEdicion();
+      return;
+    }
+
+    const registro = registros[indice];
+
+    if (
+      usuarioActual.role !== "admin" &&
+      registro.username !== usuarioActual.username
+    ) {
+      alert("No tienes permiso para modificar este registro.");
+      return;
+    }
+
+    registros[indice] = {
+      ...registro,
+      fecha,
+      entrada,
+      salida,
+      descanso,
+      observaciones,
+      minutos
+    };
+
+    alert("Jornada modificada correctamente.");
+
+  } else {
+
+    registros.push({
+      id: Date.now().toString() + Math.random().toString(16).slice(2),
+      username: usuarioActual.username,
+      trabajador: usuarioActual.name,
+      fecha,
+      entrada,
+      salida,
+      descanso,
+      observaciones,
+      minutos
+    });
+
+    alert("Jornada guardada correctamente.");
+  }
 
   guardarRegistros(registros);
 
-  document.getElementById("formRegistro").reset();
+  cancelarEdicion();
+
   document.getElementById("fecha").value =
     new Date().toLocaleDateString("en-CA");
 
-  document.getElementById("descanso").value = 0;
-
-  alert("Jornada guardada correctamente.");
   actualizarPanel();
 });
 
-/*
-====================================================
-6. MOSTRAR REGISTROS Y TOTALES
-====================================================
-*/
+/* EDITAR JORNADA */
+
+function editarRegistro(id) {
+  if (!usuarioActual) return;
+
+  const registro = obtenerRegistros().find(r => r.id === id);
+
+  if (!registro) {
+    alert("No se encuentra el registro.");
+    return;
+  }
+
+  if (
+    usuarioActual.role !== "admin" &&
+    registro.username !== usuarioActual.username
+  ) {
+    alert("No tienes permiso para modificar este registro.");
+    return;
+  }
+
+  registroEditando = id;
+
+  document.getElementById("fecha").value = registro.fecha;
+  document.getElementById("entrada").value = registro.entrada;
+  document.getElementById("salida").value = registro.salida;
+  document.getElementById("descanso").value = registro.descanso;
+  document.getElementById("observaciones").value = registro.observaciones || "";
+
+  document.getElementById("modoEdicion").style.display = "block";
+  document.getElementById("botonGuardar").textContent = "Guardar cambios";
+  document.getElementById("botonCancelar").style.display = "inline-block";
+
+  document.querySelector(".panel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+/* CANCELAR EDICIÓN */
+
+function cancelarEdicion() {
+  registroEditando = null;
+
+  document.getElementById("formRegistro").reset();
+
+  document.getElementById("descanso").value = 0;
+
+  document.getElementById("modoEdicion").style.display = "none";
+  document.getElementById("botonGuardar").textContent = "Guardar jornada";
+  document.getElementById("botonCancelar").style.display = "none";
+
+  if (usuarioActual) {
+    document.getElementById("fecha").value =
+      new Date().toLocaleDateString("en-CA");
+  }
+}
+
+/* MOSTRAR REGISTROS Y TOTALES */
 
 function actualizarPanel() {
   if (!usuarioActual) return;
@@ -600,8 +670,8 @@ function actualizarPanel() {
 
   const visibles = esAdmin ? todos : propios;
 
-  const totalPropio = propios.reduce((suma, r) => suma + r.minutos, 0);
-  const totalEquipo = todos.reduce((suma, r) => suma + r.minutos, 0);
+  const totalPropio = propios.reduce((suma, r) => suma + Number(r.minutos || 0), 0);
+  const totalEquipo = todos.reduce((suma, r) => suma + Number(r.minutos || 0), 0);
 
   document.getElementById("totalHoras").textContent =
     formatoHoras(totalPropio);
@@ -623,14 +693,14 @@ function actualizarPanel() {
     b.fecha.localeCompare(a.fecha)
   );
 
-  if (ordenados.length === 0) {
-    sinRegistros.style.display = "block";
-  } else {
-    sinRegistros.style.display = "none";
-  }
+  sinRegistros.style.display =
+    ordenados.length === 0 ? "block" : "none";
 
   ordenados.forEach(registro => {
     const fila = document.createElement("tr");
+
+    const puedeModificar =
+      esAdmin || registro.username === usuarioActual.username;
 
     fila.innerHTML = `
       <td>${escapar(registro.fecha)}</td>
@@ -638,41 +708,64 @@ function actualizarPanel() {
       <td>${escapar(registro.entrada)}</td>
       <td>${escapar(registro.salida)}</td>
       <td>${escapar(registro.descanso)} min</td>
-      <td><strong>${formatoHoras(registro.minutos)}</strong></td>
+      <td><strong>${formatoHoras(Number(registro.minutos || 0))}</strong></td>
       <td>${escapar(registro.observaciones || "-")}</td>
-      ${esAdmin ? `
-        <td>
-          <button class="btn btn-peligro btn-pequeno"
-            onclick="eliminarRegistro('${escapar(registro.id)}')">
-            Eliminar
-          </button>
-        </td>
-      ` : ""}
+      <td>
+        ${puedeModificar ? `
+          <div class="botones-acciones">
+            <button class="btn btn-editar btn-pequeno"
+              onclick="editarRegistro('${escapar(registro.id)}')">
+              Editar
+            </button>
+            <button class="btn btn-peligro btn-pequeno"
+              onclick="eliminarRegistro('${escapar(registro.id)}')">
+              Eliminar
+            </button>
+          </div>
+        ` : ""}
+      </td>
     `;
 
     tabla.appendChild(fila);
   });
 }
 
-/*
-====================================================
-7. ELIMINAR REGISTROS (SOLO ADMINISTRADOR)
-====================================================
-*/
+/* ELIMINAR REGISTROS */
 
 function eliminarRegistro(id) {
-  if (!usuarioActual || usuarioActual.role !== "admin") {
-    alert("No tienes permiso para realizar esta acción.");
+  if (!usuarioActual) return;
+
+  const registros = obtenerRegistros();
+  const registro = registros.find(r => r.id === id);
+
+  if (!registro) {
+    alert("No se encuentra el registro.");
+    return;
+  }
+
+  if (
+    usuarioActual.role !== "admin" &&
+    registro.username !== usuarioActual.username
+  ) {
+    alert("No tienes permiso para eliminar este registro.");
     return;
   }
 
   if (!confirm("¿Seguro que quieres eliminar este registro?")) return;
 
-  const registros = obtenerRegistros().filter(r => r.id !== id);
+  const actualizados = registros.filter(r => r.id !== id);
 
-  guardarRegistros(registros);
+  guardarRegistros(actualizados);
+
+  if (registroEditando === id) {
+    cancelarEdicion();
+  }
+
   actualizarPanel();
+
+  alert("Registro eliminado correctamente.");
 }
+
 </script>
 
 </body>
